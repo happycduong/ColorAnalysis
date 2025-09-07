@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>No Liming - AI-Powered Color Analysis</title>
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <!-- Custom Theme + Animations -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+  <body class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-emerald-50/30 relative overflow-y-auto">
+  <!-- Background Decorations -->
+  <div class="absolute inset-0 overflow-hidden pointer-events-none">
+    <div class="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-emerald-200/20 to-teal-300/20 rounded-full blur-3xl animate-pulse"></div>
+    <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-tr from-rose-200/20 to-pink-300/20 rounded-full blur-3xl animate-pulse delay-1000"></div>
+    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-r from-violet-200/10 to-purple-300/10 rounded-full blur-3xl animate-pulse delay-500"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="relative border-b border-white/20 bg-white/80 backdrop-blur-xl shadow-sm">
+    <div class="container mx-auto px-4 py-4">
+      <div class="flex items-center gap-4">
+        <div class="relative">
+          <div class="absolute inset-0 bg-gradient-to-r from-emerald-500 to-teal-600 rounded-xl blur opacity-75 animate-pulse"></div>
+          <div class="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg">
+            <i data-lucide="palette" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div>
+          <h1 class="text-2xl font-bold bg-gradient-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent">
+            No Liming
+    </h1>
+          <p class="text-xs text-slate-500 font-medium">AI-Powered Color Analysis</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative container mx-auto px-4 py-6 max-w-5xl">
+    <div id="uploadSection" class="space-y-8">
+      <!-- Hero Section -->
+      <div class="text-center space-y-4 mb-12">
+        <h2 class="text-4xl font-bold bg-gradient-to-r from-slate-800 via-slate-700 to-emerald-700 bg-clip-text text-transparent text-balance leading-tight">
+          Discover Your Perfect Colors
+        </h2>
+        <p class="text-lg text-slate-600 max-w-2xl mx-auto text-pretty leading-relaxed">
+          Upload your photo and clothing item (as a picture or a link) to get personalized color recommendations 
+        </p>
+      </div>
+
+      <!-- Upload Section -->
+      <div class="grid md:grid-cols-2 gap-6">
+        <!-- Person Photo Upload -->
+        <div class="bg-white/70 backdrop-blur-sm border-2 border-dashed border-slate-200 hover:border-emerald-300 hover:bg-white/80 transition-all duration-300 hover:shadow-xl hover:shadow-emerald-100/50 rounded-xl p-4">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="p-2 bg-gradient-to-r from-emerald-500 to-teal-600 rounded-lg text-white">
+              <i data-lucide="camera" class="w-4 h-4"></i>
+            </div>
+            <h3 class="text-base font-semibold text-slate-800">Your Photo</h3>
+          </div>
+          <p class="text-sm text-slate-600 mb-3">Upload a clear, well-lit photo for accurate analysis</p>
+          
+          <div class="relative">
+            <div
+              class="relative aspect-square rounded-xl border-2 border-dashed border-slate-300 hover:border-emerald-400 transition-all duration-300 cursor-pointer overflow-hidden"
+              onclick="document.getElementById('person-upload').click()"
+            >
+              <img id="personPreview" src="" alt="Your photo" class="w-full h-full object-cover rounded-xl hidden">
+              <div id="personPlaceholder" class="flex flex-col items-center justify-center h-full text-slate-500">
+                <div class="p-3 bg-slate-100 rounded-full mb-3">
+                  <i data-lucide="upload" class="w-6 h-6"></i>
+                </div>
+                <p class="text-sm font-semibold mb-1">Drop your photo here</p>
+                <p class="text-xs">or click to browse</p>
+              </div>
+            </div>
+            <input
+              id="person-upload"
+              type="file"
+              name="person_image"
+              accept="image/*"
+              class="hidden"
+              onchange="handlePersonImageUpload(this)"
+            >
+          </div>
+        </div>
+
+        <!-- Clothing Upload -->
+        <div class="bg-white/70 backdrop-blur-sm border-2 border-dashed border-slate-200 hover:border-emerald-300 hover:bg-white/80 transition-all duration-300 hover:shadow-xl hover:shadow-emerald-100/50 rounded-xl p-4">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="p-2 bg-gradient-to-r from-rose-500 to-pink-600 rounded-lg text-white">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+            </div>
+            <h3 class="text-base font-semibold text-slate-800">Clothing Item</h3>
+          </div>
+          <p class="text-sm text-slate-600 mb-3">Upload clothing photo or paste a product link</p>
+          
+          <div class="space-y-4">
+            <!-- Image Upload Section -->
+            <div id="imageUploadSection">
+              <div
+                class="relative aspect-square rounded-xl border-2 border-dashed border-slate-300 hover:border-emerald-400 transition-all duration-300 cursor-pointer overflow-hidden"
+                onclick="document.getElementById('clothing-upload').click()"
+              >
+                <img id="clothingPreview" src="" alt="Clothing item" class="w-full h-full object-cover rounded-xl hidden">
+                <div id="clothingPlaceholder" class="flex flex-col items-center justify-center h-full text-slate-500 relative">
+                  <!-- Background shirt image -->
+                  <div class="absolute inset-0 bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl"></div>
+                  <div class="relative z-10 flex flex-col items-center justify-center h-full">
+                    <div class="w-24 h-24 mb-4 relative">
+                      <!-- Shirt icon with gradient -->
+                      <div class="absolute inset-0 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-lg transform rotate-12 opacity-20"></div>
+                      <div class="absolute inset-0 bg-gradient-to-br from-emerald-300 to-teal-400 rounded-lg transform -rotate-6 opacity-30"></div>
+                      <div class="relative bg-gradient-to-br from-emerald-500 to-teal-600 rounded-lg p-4 shadow-lg">
+                        <svg class="w-16 h-16 text-white" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                          <circle cx="9" cy="7" r="4"/>
+                          <path d="m22 21-2-2-2 2"/>
+                          <path d="M16 16h6"/>
+                        </svg>
+                      </div>
+                    </div>
+                    <p class="text-sm font-semibold mb-1 text-slate-700">Drop clothing image</p>
+                    <p class="text-xs text-slate-500">or click to browse</p>
+                  </div>
+                </div>
+                <input
+                  id="clothing-upload"
+                  type="file"
+                  name="clothing_image"
+                  accept="image/*"
+                  class="hidden"
+                  onchange="handleClothingImageUpload(this)"
+                >
+              </div>
+            </div>
+
+    <!-- Divider -->
+            <div id="divider" class="relative">
+              <div class="absolute inset-0 flex items-center">
+                <span class="w-full border-t border-slate-200"></span>
+              </div>
+              <div class="relative flex justify-center text-xs uppercase">
+                <span class="bg-white px-3 text-slate-500 font-medium">or</span>
+              </div>
+            </div>
+
+            <!-- Product URL Input -->
+            <div id="urlInputSection" class="space-y-2">
+              <label class="flex items-center gap-2 text-slate-700 font-medium text-sm">
+                <i data-lucide="link" class="w-3 h-3"></i>
+                Product URL
+              </label>
+              <input
+                id="clothing-url"
+                name="shopping_link"
+                type="url"
+                placeholder="Paste clothing product link here..."
+                class="w-full px-3 py-2 bg-white/80 border border-slate-200 rounded-lg focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 focus:outline-none transition-colors text-sm"
+                oninput="handleUrlInput()"
+              >
+            </div>
+
+            <!-- Clear Selection Button -->
+            <div id="clearSelectionSection" class="hidden">
+              <button
+                onclick="clearClothingSelection()"
+                class="w-full px-3 py-2 text-xs text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors flex items-center justify-center gap-2"
+              >
+                <i data-lucide="x" class="w-3 h-3"></i>
+                Clear selection
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analyze Button -->
+      <div class="flex justify-center mt-6">
+        <button
+          id="analyzeBtn"
+          onclick="analyzeColors()"
+          disabled
+          class="px-8 py-3 text-base font-semibold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white border-0 shadow-lg hover:shadow-xl hover:shadow-emerald-500/25 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg flex items-center gap-2"
+        >
+          <i data-lucide="wand-2" class="w-5 h-5"></i>
+          <span>Analyze Colors</span>
+          <i data-lucide="arrow-right" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Loading Overlay -->
+      <div id="loadingOverlay" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen">
+          <div class="bg-white/90 backdrop-blur-xl rounded-2xl p-8 shadow-2xl max-w-md w-full mx-4">
+            <div class="text-center space-y-6">
+              <!-- Loading Animation -->
+              <div class="relative">
+                <div class="w-16 h-16 mx-auto relative">
+                  <!-- Outer ring -->
+                  <div class="absolute inset-0 rounded-full border-4 border-emerald-200"></div>
+                  <!-- Spinning ring -->
+                  <div class="absolute inset-0 rounded-full border-4 border-transparent border-t-emerald-600 animate-spin"></div>
+                  <!-- Center icon -->
+                  <div class="absolute inset-2 bg-gradient-to-r from-emerald-500 to-teal-600 rounded-full flex items-center justify-center">
+                    <i data-lucide="sparkles" class="w-6 h-6 text-white animate-pulse"></i>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Loading Text -->
+              <div class="space-y-2">
+                <h3 class="text-xl font-semibold text-slate-800">Analyzing Your Colors</h3>
+                <p class="text-slate-600">Our AI is processing your images and extracting color insights...</p>
+              </div>
+              
+              <!-- Progress Bar -->
+              <div class="space-y-2">
+                <div class="flex justify-between text-sm text-slate-600">
+                  <span id="loadingStep">Initializing analysis...</span>
+                  <span id="loadingProgress">0%</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                  <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-600 rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
+                </div>
+              </div>
+              
+              <!-- Loading Steps -->
+              <div class="text-xs text-slate-500 space-y-1">
+                <div id="step1" class="flex items-center gap-2">
+                  <i data-lucide="check" class="w-3 h-3 text-emerald-600 hidden"></i>
+                  <i data-lucide="circle" class="w-3 h-3 text-slate-400"></i>
+                  <span>Processing images</span>
+                </div>
+                <div id="step2" class="flex items-center gap-2">
+                  <i data-lucide="check" class="w-3 h-3 text-emerald-600 hidden"></i>
+                  <i data-lucide="circle" class="w-3 h-3 text-slate-400"></i>
+                  <span>Extracting color palette</span>
+                </div>
+                <div id="step3" class="flex items-center gap-2">
+                  <i data-lucide="check" class="w-3 h-3 text-emerald-600 hidden"></i>
+                  <i data-lucide="circle" class="w-3 h-3 text-slate-400"></i>
+                  <span>Analyzing compatibility</span>
+                </div>
+                <div id="step4" class="flex items-center gap-2">
+                  <i data-lucide="check" class="w-3 h-3 text-emerald-600 hidden"></i>
+                  <i data-lucide="circle" class="w-3 h-3 text-slate-400"></i>
+                  <span>Generating recommendations</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Section -->
+    <div id="resultsSection" class="space-y-6 animate-fade-in hidden">
+      <div class="text-center">
+        <h2 class="text-3xl font-bold bg-gradient-to-r from-slate-800 to-emerald-700 bg-clip-text text-transparent mb-2">
+          Your Color Analysis
+        </h2>
+        <p class="text-base text-slate-600">Based on your unique features and skin tone</p>
+      </div>
+
+      <div id="resultsContent" class="space-y-6">
+        <!-- Results will be populated by JavaScript -->
+      </div>
+
+      <!-- Try Again Button -->
+      <div class="flex justify-center">
+        <button
+          onclick="resetAnalysis()"
+          class="px-6 py-2 text-base border-2 border-slate-200 hover:border-emerald-300 hover:bg-emerald-50 transition-all duration-300 rounded-lg bg-white/80 backdrop-blur-sm"
+        >
+          Try Another Analysis
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    let personImage = null;
+    let clothingImage = null;
+    let clothingUrl = "";
+
+    function handlePersonImageUpload(input) {
+      const file = input.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          personImage = e.target.result;
+          document.getElementById('personPreview').src = personImage;
+          document.getElementById('personPreview').classList.remove('hidden');
+          document.getElementById('personPlaceholder').classList.add('hidden');
+        };
+        reader.readAsDataURL(file);
+        updateAnalyzeButton();
+      }
+    }
+
+    function handleClothingImageUpload(input) {
+      const file = input.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          clothingImage = e.target.result;
+          document.getElementById('clothingPreview').src = clothingImage;
+          document.getElementById('clothingPreview').classList.remove('hidden');
+          document.getElementById('clothingPlaceholder').classList.add('hidden');
+          
+          // Hide URL input and show clear button
+          document.getElementById('urlInputSection').classList.add('hidden');
+          document.getElementById('divider').classList.add('hidden');
+          document.getElementById('clearSelectionSection').classList.remove('hidden');
+          
+          // Force update button state
+          setTimeout(() => {
+            updateAnalyzeButton();
+          }, 100);
+        };
+        reader.readAsDataURL(file);
+        updateAnalyzeButton();
+      }
+    }
+
+    function handleUrlInput() {
+      const urlValue = document.getElementById('clothing-url').value.trim();
+      if (urlValue) {
+        clothingUrl = urlValue;
+        // Hide image upload and show clear button
+        document.getElementById('imageUploadSection').classList.add('hidden');
+        document.getElementById('divider').classList.add('hidden');
+        document.getElementById('clearSelectionSection').classList.remove('hidden');
+      } else {
+        clothingUrl = "";
+        // Show both options if URL is empty
+        document.getElementById('imageUploadSection').classList.remove('hidden');
+        document.getElementById('divider').classList.remove('hidden');
+        document.getElementById('clearSelectionSection').classList.add('hidden');
+      }
+      updateAnalyzeButton();
+    }
+
+    function clearClothingSelection() {
+      // Reset clothing selection
+      clothingImage = null;
+      clothingUrl = "";
+      
+      // Reset UI
+      document.getElementById('clothingPreview').classList.add('hidden');
+      document.getElementById('clothingPlaceholder').classList.remove('hidden');
+      document.getElementById('clothing-url').value = '';
+      document.getElementById('clothing-upload').value = '';
+      
+      // Show both options
+      document.getElementById('imageUploadSection').classList.remove('hidden');
+      document.getElementById('divider').classList.remove('hidden');
+      document.getElementById('urlInputSection').classList.remove('hidden');
+      document.getElementById('clearSelectionSection').classList.add('hidden');
+      
+      updateAnalyzeButton();
+    }
+
+    function updateAnalyzeButton() {
+      const hasPersonImage = personImage !== null;
+      const hasClothing = clothingImage !== null || (clothingUrl && clothingUrl.trim() !== "");
+      const button = document.getElementById('analyzeBtn');
+      
+      // More detailed logging
+      console.log('updateAnalyzeButton called:', {
+        personImage: !!personImage,
+        clothingImage: !!clothingImage,
+        clothingUrl: clothingUrl,
+        hasPersonImage,
+        hasClothing,
+        shouldBeEnabled: hasPersonImage && hasClothing
+      });
+      
+      button.disabled = !hasPersonImage || !hasClothing;
+      
+      // Visual feedback
+      if (hasPersonImage && hasClothing) {
+        button.classList.remove('opacity-50', 'cursor-not-allowed');
+        button.classList.add('hover:shadow-emerald-500/25');
+      } else {
+        button.classList.add('opacity-50', 'cursor-not-allowed');
+        button.classList.remove('hover:shadow-emerald-500/25');
+      }
+    }
+
+    async function analyzeColors() {
+      console.log('=== ANALYZE COLORS FUNCTION CALLED ===');
+      console.log('Person image:', !!personImage);
+      console.log('Clothing image:', !!clothingImage);
+      console.log('Clothing URL:', clothingUrl);
+      
+      if (!personImage || (!clothingImage && !(clothingUrl && clothingUrl.trim()))) {
+        console.log('Missing required inputs');
+        return;
+      }
+
+      console.log('Starting analysis...');
+
+      // Show loading overlay
+      showLoadingOverlay();
+
+      // Prepare form data
+      const formData = new FormData();
+      
+      // Add person image
+      const personFileInput = document.getElementById('person-upload');
+      if (personFileInput.files[0]) {
+        formData.append('person_image', personFileInput.files[0]);
+      }
+      
+      // Add clothing image or URL
+      if (clothingImage) {
+        const clothingFileInput = document.getElementById('clothing-upload');
+        if (clothingFileInput.files[0]) {
+          formData.append('clothing_image', clothingFileInput.files[0]);
+        }
+      } else {
+        formData.append('shopping_link', clothingUrl.trim());
+      }
+
+      try {
+        // Determine endpoint based on input type
+        const endpoint = clothingImage ? '/analyze' : '/analyze_shopping';
+        console.log('=== SENDING REQUEST ===');
+        console.log('Endpoint:', endpoint);
+        console.log('FormData contents:');
+        for (let [key, value] of formData.entries()) {
+          console.log(`  ${key}:`, value);
+        }
+        
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          body: formData,
+        });
+        
+        console.log('Response status:', response.status);
+        console.log('Response ok:', response.ok);
+        
+        const data = await response.json();
+        console.log('=== RESPONSE RECEIVED ===');
+        console.log('Response data:', data);
+        
+        // Hide loading overlay
+        hideLoadingOverlay();
+        
+        showResults(data);
+        
+      } catch (error) {
+        console.error('Error:', error);
+        hideLoadingOverlay();
+        alert('An error occurred during analysis. Please try again.');
+      }
+    }
+
+    function showLoadingOverlay() {
+      const overlay = document.getElementById('loadingOverlay');
+      overlay.classList.remove('hidden');
+      
+      // Start progress animation
+      let progress = 0;
+      const progressBar = document.getElementById('progressBar');
+      const progressText = document.getElementById('loadingProgress');
+      const stepText = document.getElementById('loadingStep');
+      
+      const steps = [
+        'Processing images...',
+        'Extracting color palette...',
+        'Analyzing compatibility...',
+        'Generating recommendations...'
+      ];
+      
+      let currentStep = 0;
+      
+      const progressInterval = setInterval(() => {
+        progress += Math.random() * 15;
+        if (progress > 100) progress = 100;
+        
+        progressBar.style.width = `${progress}%`;
+        progressText.textContent = `${Math.round(progress)}%`;
+        
+        // Update step text
+        if (progress > 25 && currentStep === 0) {
+          currentStep = 1;
+          stepText.textContent = steps[1];
+          updateStep(1);
+        } else if (progress > 50 && currentStep === 1) {
+          currentStep = 2;
+          stepText.textContent = steps[2];
+          updateStep(2);
+        } else if (progress > 75 && currentStep === 2) {
+          currentStep = 3;
+          stepText.textContent = steps[3];
+          updateStep(3);
+        }
+        
+        if (progress >= 100) {
+          clearInterval(progressInterval);
+        }
+      }, 200);
+      
+      // Store interval ID to clear it later if needed
+      overlay.dataset.progressInterval = progressInterval;
+    }
+    
+    function updateStep(stepNumber) {
+      // Update step indicators
+      for (let i = 1; i <= stepNumber; i++) {
+        const step = document.getElementById(`step${i}`);
+        const checkIcon = step.querySelector('[data-lucide="check"]');
+        const circleIcon = step.querySelector('[data-lucide="circle"]');
+        
+        if (checkIcon && circleIcon) {
+          checkIcon.classList.remove('hidden');
+          circleIcon.classList.add('hidden');
+        }
+      }
+    }
+    
+    function hideLoadingOverlay() {
+      const overlay = document.getElementById('loadingOverlay');
+      overlay.classList.add('hidden');
+      
+      // Clear progress interval if it exists
+      if (overlay.dataset.progressInterval) {
+        clearInterval(parseInt(overlay.dataset.progressInterval));
+        delete overlay.dataset.progressInterval;
+      }
+      
+      // Reset progress
+      const progressBar = document.getElementById('progressBar');
+      const progressText = document.getElementById('loadingProgress');
+      const stepText = document.getElementById('loadingStep');
+      
+      progressBar.style.width = '0%';
+      progressText.textContent = '0%';
+      stepText.textContent = 'Initializing analysis...';
+      
+      // Reset step indicators
+      for (let i = 1; i <= 4; i++) {
+        const step = document.getElementById(`step${i}`);
+        const checkIcon = step.querySelector('[data-lucide="check"]');
+        const circleIcon = step.querySelector('[data-lucide="circle"]');
+        
+        if (checkIcon && circleIcon) {
+          checkIcon.classList.add('hidden');
+          circleIcon.classList.remove('hidden');
+        }
+      }
+    }
+
+    function showResults(data) {
+      console.log('=== SHOWRESULTS FUNCTION CALLED ===');
+      
+      // Hide upload section and show results
+      document.getElementById('uploadSection').classList.add('hidden');
+      document.getElementById('resultsSection').classList.remove('hidden');
+      
+      // Debug: Log the data to see what we're getting
+      console.log('=== FULL DATA RECEIVED ===');
+      console.log('Data:', data);
+      console.log('Color options:', data.color_options);
+      console.log('Color options length:', data.color_options ? data.color_options.length : 'undefined');
+      console.log('Has color_options:', !!data.color_options);
+      console.log('Color options type:', typeof data.color_options);
+      
+      // Populate results with beautiful formatting
+      const resultsContent = document.getElementById('resultsContent');
+      
+      // Check if we have actual analysis data
+      if (data.error) {
+        // Show error message
+        resultsContent.innerHTML = `
+          <div class="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
+            <i data-lucide="alert-circle" class="w-12 h-12 text-red-500 mx-auto mb-4"></i>
+            <h3 class="text-lg font-semibold text-red-800 mb-2">Analysis Error</h3>
+            <p class="text-red-600">${data.error}</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+      
+      // Extract data from the analysis result
+      const overallScore = data.overall_score || 0;
+      const rating = data.rating || 'Good';
+      const recommendation = data.recommendation || 'Color analysis complete.';
+      const personalCharacteristics = data.personal_characteristics || {};
+      const clothingAnalysis = data.clothing_analysis || [];
+      const compatibilityScores = data.compatibility_scores || [];
+      
+      // Convert score to percentage
+      const compatibilityPercentage = Math.round(overallScore * 100);
+      
+      // Get clothing color names
+      const clothingColorNames = clothingAnalysis.map((color, index) => {
+        const rgb = color.color;
+        const colorName = getColorName(rgb[0], rgb[1], rgb[2]);
+        return colorName;
+      });
+      
+      // Create a structured results display
+      let resultsHTML = `
+        <!-- Person's Color Analysis -->
+        <div class="bg-white/80 backdrop-blur-sm border-slate-200 shadow-xl rounded-xl p-6 mb-6">
+          <div class="flex items-center gap-2 text-slate-800 mb-4">
+            <i data-lucide="user" class="w-5 h-5 text-emerald-600"></i>
+            <h3 class="text-lg font-semibold">Your Color Analysis</h3>
+          </div>
+          
+          <!-- Color Season and Characteristics -->
+          <div class="grid md:grid-cols-2 gap-6 mb-6">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between p-3 bg-emerald-50 rounded-lg">
+                <span class="font-medium text-slate-700">Color Season:</span>
+                <span class="px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-sm font-semibold">${personalCharacteristics.color_season || 'Analyzed'}</span>
+              </div>
+              <div class="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
+                <span class="font-medium text-slate-700">Undertone:</span>
+                <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-semibold">${personalCharacteristics.undertone || 'Analyzed'}</span>
+              </div>
+              <div class="flex items-center justify-between p-3 bg-purple-50 rounded-lg">
+                <span class="font-medium text-slate-700">Depth:</span>
+                <span class="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm font-semibold">${personalCharacteristics.depth || 'Analyzed'}</span>
+              </div>
+              <div class="flex items-center justify-between p-3 bg-orange-50 rounded-lg">
+                <span class="font-medium text-slate-700">Saturation:</span>
+                <span class="px-3 py-1 bg-orange-100 text-orange-800 rounded-full text-sm font-semibold">${personalCharacteristics.saturation || 'Analyzed'}</span>
+              </div>
+            </div>
+            
+            <div class="space-y-4">
+              <h4 class="font-semibold text-slate-800 mb-3">Your Analysis:</h4>
+              <p class="text-slate-700 leading-relaxed text-sm">${personalCharacteristics.description || 'Color analysis completed successfully.'}</p>
+            </div>
+          </div>
+          
+                     <!-- Recommended Colors -->
+           ${personalCharacteristics.best_colors && personalCharacteristics.best_colors.length > 0 ? `
+             <div class="border-t border-slate-200 pt-6">
+               <h4 class="font-semibold text-slate-800 mb-4">Your Perfect Color Palette:</h4>
+               <div class="bg-emerald-50 rounded-lg p-4">
+                 <p class="text-slate-700 text-sm leading-relaxed">
+                   Colors that complement your ${personalCharacteristics.color_season} skin tone: 
+                   <span class="font-medium text-emerald-800">${personalCharacteristics.best_colors.join(', ')}</span>
+                 </p>
+               </div>
+             </div>
+           ` : ''}
+         </div>
+         
+         
+         <!-- Color Options Ranking (for shopping links) -->
+         ${data.color_options && data.color_options.length > 0 ? `
+           <div class="bg-white/80 backdrop-blur-sm border-slate-200 shadow-xl rounded-xl p-6 mb-6">
+             <div class="flex items-center gap-2 text-slate-800 mb-4">
+               <i data-lucide="list" class="w-5 h-5 text-emerald-600"></i>
+               <h3 class="text-lg font-semibold">Color Options Ranking</h3>
+             </div>
+             
+             <!-- Best Choice Highlight -->
+             ${data.color_options[0] ? `
+               <div class="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-lg p-4 mb-6">
+                 <div class="flex items-center gap-3 mb-2">
+                   <div class="w-8 h-8 rounded-full border-2 border-white shadow-md" style="background-color: ${data.color_options[0].hex || '#808080'}"></div>
+                   <div>
+                     <h4 class="font-bold text-emerald-800 text-lg">🥇 Best Choice: ${data.color_options[0].name}</h4>
+                     <p class="text-emerald-700 text-sm">${Math.round(data.color_options[0].score * 100)}% compatibility with your skin tone</p>
+                   </div>
+                 </div>
+                 <p class="text-slate-700 text-sm leading-relaxed">${data.color_options[0].explanation || 'This color works best with your skin tone.'}</p>
+               </div>
+             ` : ''}
+             
+                        <p class="text-slate-600 text-sm mb-4">All available colors ranked by compatibility with your skin tone:</p>
+           
+           <div class="space-y-4">
+               ${data.color_options.slice(1).map((option, index) => {
+                 const rank = index + 2;
+                 const rankClass = rank === 2 ? 'bg-gradient-to-r from-emerald-400 to-teal-500 text-white' :
+                                  rank === 3 ? 'bg-gradient-to-r from-emerald-300 to-teal-400 text-white' :
+                                  'bg-slate-100 text-slate-700';
+                 const rankText = rank === 2 ? '🥈 Great Match' :
+                                rank === 3 ? '🥉 Good Match' : `#${rank}`;
+                 
+                 return `
+                   <div class="bg-slate-50 rounded-lg border border-slate-200 p-4 hover:shadow-md transition-shadow">
+                     <div class="flex items-start justify-between mb-3">
+                       <div class="flex items-center gap-4">
+                         <div class="flex items-center gap-3">
+                           <span class="px-3 py-1 rounded-full text-sm font-semibold ${rankClass}">${rankText}</span>
+                           <div class="w-10 h-10 rounded-full border-2 border-white shadow-md" style="background-color: ${option.hex || '#808080'}"></div>
+                           <div>
+                             <span class="font-semibold text-slate-800 text-lg">${option.name || 'Color'}</span>
+                             <div class="text-sm text-slate-600">${option.rating || 'Good'}</div>
+                           </div>
+                         </div>
+                       </div>
+                       <div class="text-right">
+                         <div class="text-2xl font-bold text-emerald-600">${Math.round(option.score * 100)}%</div>
+                         <div class="text-xs text-slate-500">Compatibility</div>
+                       </div>
+                     </div>
+                     ${option.explanation ? `
+                       <div class="bg-white rounded-lg p-3 border-l-4 border-emerald-400">
+                         <p class="text-sm text-slate-700 leading-relaxed">${option.explanation}</p>
+                       </div>
+                     ` : ''}
+                   </div>
+                 `;
+               }).join('')}
+             </div>
+           </div>
+         ` : ''}
+         
+         <!-- Compatibility Analysis -->
+         <div class="grid lg:grid-cols-3 gap-6">
+           <!-- Compatibility Score -->
+           <div class="relative overflow-hidden bg-gradient-to-br from-white to-emerald-50/50 border-emerald-200 shadow-xl rounded-xl">
+             <div class="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-emerald-200/30 to-teal-300/30 rounded-full blur-2xl"></div>
+             <div class="relative p-6 text-center">
+               <h3 class="text-emerald-800 font-semibold mb-4">Compatibility Score</h3>
+               <div class="text-4xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent mb-2">
+                 ${compatibilityPercentage}%
+               </div>
+               <p class="text-sm text-slate-600 font-medium mb-4">${rating}</p>
+               <p class="text-sm text-slate-600">${recommendation}</p>
+             </div>
+           </div>
+
+           <!-- Clothing Analysis -->
+           <div class="lg:col-span-2 bg-white/80 backdrop-blur-sm border-slate-200 shadow-xl rounded-xl p-6">
+             <div class="flex items-center gap-2 text-slate-800 mb-4">
+               <i data-lucide="shirt" class="w-5 h-5 text-emerald-600"></i>
+               <h3 class="text-lg font-semibold">Clothing Analysis</h3>
+             </div>
+             
+             <!-- Compatibility Factors -->
+             ${compatibilityScores.length > 0 && compatibilityScores[0].factors && compatibilityScores[0].factors.length > 0 ? `
+               <div class="mb-4">
+                 <h4 class="font-semibold text-slate-800 mb-3">Why This Works:</h4>
+                 <div class="space-y-2">
+                   ${compatibilityScores[0].factors.map(factor => `
+                     <div class="flex items-start gap-2 text-sm">
+                       <span class="text-emerald-600 mt-0.5">•</span>
+                       <span class="text-slate-700">${factor}</span>
+                     </div>
+                   `).join('')}
+                 </div>
+               </div>
+             ` : `
+               <div class="mb-4">
+                 <h4 class="font-semibold text-slate-800 mb-3">Why This Works:</h4>
+                 <div class="space-y-2">
+                   <div class="flex items-start gap-2 text-sm">
+                     <span class="text-emerald-600 mt-0.5">•</span>
+                     <span class="text-slate-700">This color complements your ${personalCharacteristics.color_season || 'skin tone'} coloring</span>
+                   </div>
+                   <div class="flex items-start gap-2 text-sm">
+                     <span class="text-emerald-600 mt-0.5">•</span>
+                     <span class="text-slate-700">The color enhances your natural ${personalCharacteristics.undertone || 'undertones'}</span>
+                   </div>
+                   <div class="flex items-start gap-2 text-sm">
+                     <span class="text-emerald-600 mt-0.5">•</span>
+                     <span class="text-slate-700">This tone works harmoniously with your ${personalCharacteristics.depth || 'complexion'} depth</span>
+                   </div>
+                   <div class="flex items-start gap-2 text-sm">
+                     <span class="text-emerald-600 mt-0.5">•</span>
+                     <span class="text-slate-700">The color provides ${Math.round(overallScore * 100)}% compatibility with your skin tone</span>
+                   </div>
+                 </div>
+               </div>
+             `}
+           </div>
+         </div>
+       `;
+      
+      resultsContent.innerHTML = resultsHTML;
+      
+      // Reinitialize icons for the new content
+      lucide.createIcons();
+    }
+
+    // Helper function to get color names from RGB values
+    function getColorName(r, g, b) {
+      const colors = {
+        'red': [255, 0, 0],
+        'crimson': [220, 20, 60],
+        'darkred': [139, 0, 0],
+        'maroon': [128, 0, 0],
+        'burgundy': [128, 0, 32],
+        'scarlet': [255, 36, 0],
+        'ruby': [155, 17, 30],
+        'cherry': [222, 49, 99],
+        'rose': [255, 0, 127],
+        'coral': [255, 127, 80],
+        'salmon': [250, 128, 114],
+        'orange': [255, 165, 0],
+        'darkorange': [255, 140, 0],
+        'yellow': [255, 255, 0],
+        'gold': [255, 215, 0],
+        'green': [0, 128, 0],
+        'lime': [0, 255, 0],
+        'darkgreen': [0, 100, 0],
+        'emerald': [0, 128, 0],
+        'teal': [0, 128, 128],
+        'blue': [0, 0, 255],
+        'navy': [0, 0, 128],
+        'lightblue': [173, 216, 230],
+        'skyblue': [135, 206, 235],
+        'purple': [128, 0, 128],
+        'violet': [238, 130, 238],
+        'lavender': [230, 230, 250],
+        'pink': [255, 192, 203],
+        'hotpink': [255, 105, 180],
+        'magenta': [255, 0, 255],
+        'brown': [165, 42, 42],
+        'tan': [210, 180, 140],
+        'beige': [245, 245, 220],
+        'cream': [255, 253, 208],
+        'white': [255, 255, 255],
+        'gray': [128, 128, 128],
+        'black': [0, 0, 0]
+      };
+      
+      let minDistance = Infinity;
+      let closestColor = 'Unknown';
+      
+      for (const [colorName, colorRGB] of Object.entries(colors)) {
+        const distance = Math.sqrt(
+          Math.pow(r - colorRGB[0], 2) + 
+          Math.pow(g - colorRGB[1], 2) + 
+          Math.pow(b - colorRGB[2], 2)
+        );
+        
+        if (distance < minDistance) {
+          minDistance = distance;
+          closestColor = colorName;
+        }
+      }
+      
+      return closestColor.charAt(0).toUpperCase() + closestColor.slice(1);
+    }
+
+    // Helper function to get hex colors for recommended colors
+    function getColorHex(colorName) {
+      const colorMap = {
+        'coral': '#FF7F50',
+        'peach': '#FFCBA4',
+        'golden yellow': '#FFD700',
+        'mint green': '#98FF98',
+        'light blue': '#ADD8E6',
+        'rose pink': '#FFB6C1',
+        'lavender': '#E6E6FA',
+        'powder blue': '#B0E0E6',
+        'sage green': '#9CAF88',
+        'soft gray': '#D3D3D3',
+        'terracotta': '#E2725B',
+        'olive green': '#808000',
+        'mustard yellow': '#FFDB58',
+        'brown': '#A52A2A',
+        'orange': '#FFA500',
+        'navy blue': '#000080',
+        'emerald green': '#50C878',
+        'true red': '#FF0000',
+        'black': '#000000',
+        'white': '#FFFFFF'
+      };
+      
+      return colorMap[colorName.toLowerCase()] || '#808080';
+    }
+
+    function resetAnalysis() {
+      // Reset all state
+      personImage = null;
+      clothingImage = null;
+      clothingUrl = "";
+      
+      // Reset UI
+      document.getElementById('personPreview').classList.add('hidden');
+      document.getElementById('personPlaceholder').classList.remove('hidden');
+      document.getElementById('clothingPreview').classList.add('hidden');
+      document.getElementById('clothingPlaceholder').classList.remove('hidden');
+      document.getElementById('clothing-url').value = '';
+      
+      // Reset file inputs
+      document.getElementById('person-upload').value = '';
+      document.getElementById('clothing-upload').value = '';
+      
+      // Show all options
+      document.getElementById('imageUploadSection').classList.remove('hidden');
+      document.getElementById('divider').classList.remove('hidden');
+      document.getElementById('urlInputSection').classList.remove('hidden');
+      document.getElementById('clearSelectionSection').classList.add('hidden');
+      
+      // Show upload section and hide results
+      document.getElementById('uploadSection').classList.remove('hidden');
+      document.getElementById('resultsSection').classList.add('hidden');
+      
+      updateAnalyzeButton();
+    }
+
+    // Handle drag and drop
+    function setupDragAndDrop() {
+      const dropZones = document.querySelectorAll('[onclick*="click()"]');
+      
+      dropZones.forEach(zone => {
+        zone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          zone.classList.add('border-emerald-400');
+        });
+        
+        zone.addEventListener('dragleave', (e) => {
+          e.preventDefault();
+          zone.classList.remove('border-emerald-400');
+        });
+        
+        zone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          zone.classList.remove('border-emerald-400');
+          
+          const files = Array.from(e.dataTransfer.files);
+          const imageFile = files.find(file => file.type.startsWith('image/'));
+          
+          if (imageFile) {
+            if (zone.closest('#person-upload')) {
+              const input = document.getElementById('person-upload');
+              input.files = e.dataTransfer.files;
+              handlePersonImageUpload(input);
+            } else if (zone.closest('#clothing-upload')) {
+              const input = document.getElementById('clothing-upload');
+              input.files = e.dataTransfer.files;
+              handleClothingImageUpload(input);
+            }
+          }
+        });
+      });
+    }
+
+    // Initialize drag and drop when page loads
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log('=== PAGE LOADED ===');
+      console.log('JavaScript is working!');
+      setupDragAndDrop();
+    });
+  </script>
+</body>
+</html>
